@@ -43,7 +43,7 @@ get_wifi_power_save() {
 }
 
 set_wifi_power_save() {
-  sudo iw dev "$WIFI_INTERFACE" set power_save "$1"
+  sudo -n /usr/bin/iw dev "$WIFI_INTERFACE" set power_save "$1"
 }
 
 disable_wifi_power_save() {
