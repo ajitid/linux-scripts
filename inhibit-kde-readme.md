@@ -16,7 +16,11 @@ What it does:
   LidAction=0
   ```
   under `AC`, `Battery`, and `LowBattery` in `~/.config/powerdevilrc`.
-- On stop/SIGTERM/Ctrl-C/exit, restores previous `LidAction` values.
+- Disables Wi-Fi power save on `wlan0`:
+  ```bash
+  sudo iw dev wlan0 set power_save off
+  ```
+- On stop/SIGTERM/Ctrl-C/exit, restores previous `LidAction` values and previous Wi-Fi power-save state.
 
 I verified:
 
@@ -39,3 +43,5 @@ Stop it with:
 ```bash
 systemctl --user stop inhibit-kde.service
 ```
+
+Note: Wi-Fi power-save changes use `sudo`. Direct terminal runs can prompt for your password. The systemd user service will need passwordless sudo for `/usr/bin/iw dev wlan0 set power_save ...` or it will fail in the background.

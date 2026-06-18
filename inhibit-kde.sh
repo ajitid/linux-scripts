@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Keep KDE Plasma awake and temporarily make lid-close do nothing.
+# Keep KDE Plasma awake, temporarily make lid-close do nothing, and disable
+# Wi-Fi power save.
 # Intended to be run as a long-lived process, e.g. from a systemd user service.
-# On SIGTERM/SIGINT/EXIT it restores the previous LidAction values and stops
-# the kde-inhibit child process.
+# On SIGTERM/SIGINT/EXIT it restores the previous LidAction values, restores
+# Wi-Fi power save, and stops the kde-inhibit child process.
 
 POWERDEVIL_RC="${POWERDEVIL_RC:-$HOME/.config/powerdevilrc}"
+WIFI_INTERFACE="${WIFI_INTERFACE:-wlan0}"
 PROFILES=(AC Battery LowBattery)
 GROUP=SuspendAndShutdown
 KEY=LidAction
@@ -15,6 +17,8 @@ SENTINEL="__inhibit_kde_unset__"
 
 inhibit_pid=""
 cleaned_up=0
+wifi_power_save_was=""
+wifi_power_save_touched=0
 
 declare -A old_values=()
 declare -A had_values=()
@@ -32,6 +36,26 @@ reload_powerdevil() {
   qdbus6 org.kde.Solid.PowerManagement \
     /org/kde/Solid/PowerManagement \
     org.kde.Solid.PowerManagement.refreshStatus >/dev/null
+}
+
+get_wifi_power_save() {
+  iw dev "$WIFI_INTERFACE" get power_save | awk -F': ' '/Power save:/ {print $2}'
+}
+
+set_wifi_power_save() {
+  sudo iw dev "$WIFI_INTERFACE" set power_save "$1"
+}
+
+disable_wifi_power_save() {
+  wifi_power_save_was=$(get_wifi_power_save)
+  set_wifi_power_save off
+  wifi_power_save_touched=1
+}
+
+restore_wifi_power_save() {
+  if [[ "$wifi_power_save_touched" == 1 ]]; then
+    set_wifi_power_save "$wifi_power_save_was"
+  fi
 }
 
 set_lid_action_to_none() {
@@ -108,12 +132,16 @@ cleanup() {
   fi
 
   restore_lid_action
-  log "KDE sleep inhibition stopped; lid-close action restored."
+  restore_wifi_power_save
+  log "KDE sleep inhibition stopped; lid-close action and Wi-Fi power-save state restored."
 
   exit "$status"
 }
 
 trap cleanup EXIT INT TERM
+
+disable_wifi_power_save
+log "Wi-Fi power save disabled for $WIFI_INTERFACE."
 
 set_lid_action_to_none
 log "KDE lid-close action set to 'do nothing'."
