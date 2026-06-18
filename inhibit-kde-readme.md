@@ -44,7 +44,10 @@ Stop it with:
 systemctl --user stop inhibit-kde.service
 ```
 
-Note: Wi-Fi power-save changes use `sudo`. The script uses `sudo -n`, so it will not prompt for a password; it will fail immediately if the narrow passwordless sudo rule below is missing.
+Note: Wi-Fi power-save changes use `sudo`.
+
+- When run directly in a terminal, the script uses normal `sudo`, so it can prompt for your password.
+- When run from systemd, the script detects systemd via `INVOCATION_ID`/`JOURNAL_STREAM` and uses `sudo -n`, so it will fail immediately instead of hanging on a password prompt if the narrow passwordless sudo rule below is missing.
 
 ## Narrow passwordless sudo for Wi-Fi power save
 

@@ -42,8 +42,16 @@ get_wifi_power_save() {
   iw dev "$WIFI_INTERFACE" get power_save | awk -F': ' '/Power save:/ {print $2}'
 }
 
+running_under_systemd() {
+  [[ -n "${INVOCATION_ID:-}" || -n "${JOURNAL_STREAM:-}" ]]
+}
+
 set_wifi_power_save() {
-  sudo -n /usr/bin/iw dev "$WIFI_INTERFACE" set power_save "$1"
+  if running_under_systemd; then
+    sudo -n /usr/bin/iw dev "$WIFI_INTERFACE" set power_save "$1"
+  else
+    sudo /usr/bin/iw dev "$WIFI_INTERFACE" set power_save "$1"
+  fi
 }
 
 disable_wifi_power_save() {
