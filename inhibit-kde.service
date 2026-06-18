@@ -1,0 +1,12 @@
+[Unit]
+Description=Temporarily inhibit KDE sleep and lid-close suspend
+Documentation=man:systemd.service(5)
+
+[Service]
+Type=simple
+ExecStart=/home/ajit/ghq/github.com/ajitid/inhibit-script/inhibit-kde.sh
+KillSignal=SIGTERM
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=default.target
