@@ -20,14 +20,14 @@ What it does:
   ```bash
   sudo -n /usr/bin/iw dev wlan0 set power_save off
   ```
-- On stop/SIGTERM/Ctrl-C/exit, restores previous `LidAction` values and previous Wi-Fi power-save state.
+- On stop/SIGTERM/Ctrl-C/exit, deletes the `LidAction` overrides so KDE uses its defaults, and enables Wi-Fi power save.
 
 I verified:
 
 - Existing fish function uses the same `kde-inhibit` command.
 - KDE Plasma 6 uses `~/.config/powerdevilrc`; KDE Discuss confirms `LidAction=0` means “no action”.
 - Script syntax passes.
-- Test run with `timeout` correctly restored the previous lid setting.
+- Test run with `timeout` correctly reset the lid setting.
 
 To use as a systemd user service:
 
